@@ -1,4 +1,7 @@
 ---
+include:
+  - signoz/deploy/docker/docker-compose.yaml
+
 # Development environment override
 services:
   php:
@@ -20,10 +23,22 @@ services:
       # See https://xdebug.org/docs/all_settings#mode
       XDEBUG_MODE: "${XDEBUG_MODE:-develop}"
       APP_ENV: "${APP_ENV:-dev}"
+      OTEL_PHP_AUTOLOAD_ENABLED: true
+      OTEL_SERVICE_NAME: ${SERVER_NAME:-localhost}
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: otlp
+      OTEL_LOGS_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_PHP_DEBUG: true
+      OTEL_LOG_LEVEL: debug
     extra_hosts:
       # Ensure that host.docker.internal is correctly defined on Linux
       - host.docker.internal:host-gateway
     tty: true
+    networks:
+      - default
+      - signoz-net
 ###> symfony/mercure-bundle ###
 ###< symfony/mercure-bundle ###
 
@@ -33,3 +48,7 @@ services:
       - target: 5432
         published: ${POSTGRES_PORT:-5432}
 ###< doctrine/doctrine-bundle ###
+
+networks:
+  signoz-net:
+    name: signoz-net

@@ -419,7 +419,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         resources?: array<string, scalar|Param|null>,
  *     },
  *     messenger?: bool|array{ // Messenger configuration
- *         enabled?: bool|Param, // Default: false
+ *         enabled?: bool|Param, // Default: true
  *         routing?: array<string, string|array{ // Default: []
  *             senders?: list<scalar|Param|null>,
  *         }>,
@@ -1530,7 +1530,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         include_type?: bool|Param, // Always include @type in updates (including delete ones). // Default: false
  *     },
  *     messenger?: bool|array{
- *         enabled?: bool|Param, // Default: false
+ *         enabled?: bool|Param, // Default: true
  *     },
  *     elasticsearch?: bool|array{
  *         enabled?: bool|Param, // Default: false
@@ -1562,7 +1562,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         validation_error_resource_class?: scalar|Param|null, // The class used to represent validation errors in the OpenAPI documentation. // Default: null
  *     },
  *     maker?: bool|array{
- *         enabled?: bool|Param, // Default: false
+ *         enabled?: bool|Param, // Default: true
  *         namespace_prefix?: scalar|Param|null, // Add a prefix to all maker generated classes. e.g set it to "Api" to set the maker namespace to "App\Api\" (if the maker.root_namespace config is App). e.g. App\Api\State\MyStateProcessor // Default: ""
  *     },
  *     mcp?: bool|array{
@@ -1719,6 +1719,31 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     default_cookie_lifetime?: int|Param, // Default lifetime of the cookie containing the JWT, in seconds. Defaults to the value of "framework.session.cookie_lifetime". // Default: null
  *     enable_profiler?: bool|Param, // Deprecated: The child node "enable_profiler" at path "mercure.enable_profiler" is deprecated. // Enable Symfony Web Profiler integration.
  * }
+ * @psalm-type OpenTelemetryConfig = array{
+ *     traces_enabled?: bool|Param, // Enable automatic HTTP trace instrumentation. // Default: true
+ *     tracer_name?: scalar|Param|null, // Instrumentation library name reported to the OTel backend. // Default: "opentelemetry-symfony"
+ *     excluded_paths?: list<scalar|Param|null>,
+ *     record_client_ip?: bool|Param, // Record the client IP address on spans. Disable for GDPR compliance. // Default: true
+ *     error_status_threshold?: int|Param, // HTTP status codes >= this value are marked as errors when no exception was thrown. // Default: 500
+ *     console_enabled?: bool|Param, // Instrument Symfony Console: auto-create spans for console commands. // Default: true
+ *     console_excluded_commands?: list<scalar|Param|null>,
+ *     http_client_enabled?: bool|Param, // Instrument Symfony HttpClient: auto-create CLIENT spans for outgoing HTTP requests with context propagation. // Default: true
+ *     http_client_excluded_hosts?: list<scalar|Param|null>,
+ *     messenger_enabled?: bool|Param, // Instrument Symfony Messenger: auto-create spans for dispatched and consumed messages. // Default: true
+ *     messenger_root_spans?: bool|Param, // Create root spans for consumed messages instead of linking to the dispatching trace. Useful for task-oriented backends (e.g. Traceway, Sentry). // Default: false
+ *     doctrine_enabled?: bool|Param, // Instrument Doctrine DBAL: auto-create CLIENT spans for database queries. // Default: true
+ *     doctrine_record_statements?: bool|Param, // Record SQL on spans. Prepared statements use ? placeholders; query()/exec() record raw SQL which may contain literal values. Disable in production if raw SQL may contain sensitive data. // Default: true
+ *     cache_enabled?: bool|Param, // Instrument Symfony Cache: auto-create INTERNAL spans for cache get/delete operations. // Default: true
+ *     cache_excluded_pools?: list<scalar|Param|null>,
+ *     twig_enabled?: bool|Param, // Instrument Twig: auto-create INTERNAL spans for template rendering. // Default: true
+ *     twig_excluded_templates?: list<scalar|Param|null>,
+ *     monolog_enabled?: bool|Param, // Inject trace_id and span_id into Monolog log records for log-trace correlation. // Default: true
+ * }
+ * @psalm-type MakerConfig = array{
+ *     root_namespace?: scalar|Param|null, // Default: "App"
+ *     generate_final_classes?: bool|Param, // Default: true
+ *     generate_final_entities?: bool|Param, // Default: false
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -1732,6 +1757,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     nelmio_cors?: NelmioCorsConfig,
  *     api_platform?: ApiPlatformConfig,
  *     mercure?: MercureConfig,
+ *     open_telemetry?: OpenTelemetryConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1745,6 +1771,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         nelmio_cors?: NelmioCorsConfig,
  *         api_platform?: ApiPlatformConfig,
  *         mercure?: MercureConfig,
+ *         open_telemetry?: OpenTelemetryConfig,
+ *         maker?: MakerConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -1759,6 +1787,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         nelmio_cors?: NelmioCorsConfig,
  *         api_platform?: ApiPlatformConfig,
  *         mercure?: MercureConfig,
+ *         open_telemetry?: OpenTelemetryConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -1773,6 +1802,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         nelmio_cors?: NelmioCorsConfig,
  *         api_platform?: ApiPlatformConfig,
  *         mercure?: MercureConfig,
+ *         open_telemetry?: OpenTelemetryConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

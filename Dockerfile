@@ -29,7 +29,10 @@ RUN <<-EOF
 		apcu \
 		intl \
 		opcache \
-		zip
+		zip \
+		protobuf \
+        opentelemetry \
+        amqp
 	rm -rf /var/lib/apt/lists/*
 EOF
 

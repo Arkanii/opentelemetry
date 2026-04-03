@@ -21,3 +21,12 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    OpenTelemetry\API\Logs\LoggerProviderInterface:
+        factory: [ 'OpenTelemetry\API\Globals', 'loggerProvider' ]
+
+    OpenTelemetry\Contrib\Logs\Monolog\Handler:
+        arguments:
+            $loggerProvider: '@OpenTelemetry\API\Logs\LoggerProviderInterface'
+            $level: 'debug'
+            $bubble: true

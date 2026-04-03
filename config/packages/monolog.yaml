@@ -1,4 +1,9 @@
 monolog:
+    handlers:
+        otel:
+            type: service
+            id: OpenTelemetry\Contrib\Logs\Monolog\Handler
+            level: debug
     channels:
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
 

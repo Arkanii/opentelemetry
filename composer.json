@@ -17,6 +17,7 @@
         "doctrine/orm": "^3.6.3",
         "nelmio/cors-bundle": "^2.6.1",
         "open-telemetry/exporter-otlp": "^1.4",
+        "open-telemetry/opentelemetry-logger-monolog": "^1.2",
         "php-http/guzzle7-adapter": "^1.1",
         "phpdocumentor/reflection-docblock": "^6.0.3",
         "phpstan/phpdoc-parser": "^2.3.2",
